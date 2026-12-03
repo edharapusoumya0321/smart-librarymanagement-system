@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Book Reservations</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial; background: #f1f5f9; padding: 30px; }
+        h1 { color: #174ea6; }
+        .box { background: white; padding: 20px; margin: 20px 0; }
+        input, select, button { padding: 10px; margin: 7px; }
+        button { background: #174ea6; color: white; border: none; cursor: pointer; }
+        table { width: 100%; background: white; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #ddd; }
+        th { background: #174ea6; color: white; }
+    </style>
+</head>
+<body>
+
+<h1>Book Reservation Management</h1>
+<a href="/dashboard">Back to Dashboard</a>
+
+<div class="box">
+    <h2>Reserve a Book</h2>
+
+    <form th:action="@{/reservations/save}"
+          th:object="${reservation}" method="post">
+
+        <select th:field="*{book.id}" required>
+            <option value="">Select Book</option>
+            <option th:each="book : ${books}"
+                    th:value="${book.id}"
+                    th:text="${book.title}">
+            </option>
+        </select>
+
+        <select th:field="*{member.id}" required>
+            <option value="">Select Member</option>
+            <option th:each="member : ${members}"
+                    th:value="${member.id}"
+                    th:text="${member.name}">
+            </option>
+        </select>
+
+        <button type="submit">Reserve Book</button>
+    </form>
+</div>
+
+<h2>All Reservations</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Reservation Date</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr th:each="reservation : ${reservations}">
+            <td th:text="${reservation.id}"></td>
+            <td th:text="${reservation.book.title}"></td>
+            <td th:text="${reservation.member.name}"></td>
+            <td th:text="${reservation.reservationDate}"></td>
+            <td th:text="${reservation.status}"></td>
+            <td>
+                <a th:href="@{/reservations/cancel/{id}(id=${reservation.id})}"
+                   onclick="return confirm('Cancel this reservation?')">
+                    Cancel
+                </a>
+            </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(reservations)}">
+            <td colspan="6">No reservations available.</td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Book Issue and Return</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial; background: #f1f5f9; padding: 30px; }
+        h1 { color: #174ea6; }
+        .box { background: white; padding: 20px; margin: 20px 0; }
+        input, select, button { padding: 10px; margin: 7px; }
+        button { background: #174ea6; color: white; border: none; cursor: pointer; }
+        table { width: 100%; background: white; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #ddd; }
+        th { background: #174ea6; color: white; }
+    </style>
+</head>
+<body>
+
+<h1>Book Issue and Return Management</h1>
+<a href="/dashboard">Back to Dashboard</a>
+
+<div class="box">
+    <h2>Issue a Book</h2>
+
+    <form th:action="@{/loans/issue}" th:object="${loan}" method="post">
+
+        <select th:field="*{book.id}" required>
+            <option value="">Select Book</option>
+            <option th:each="book : ${books}"
+                    th:value="${book.id}"
+                    th:text="${book.title}">
+            </option>
+        </select>
+
+        <select th:field="*{member.id}" required>
+            <option value="">Select Member</option>
+            <option th:each="member : ${members}"
+                    th:value="${member.id}"
+                    th:text="${member.name}">
+            </option>
+        </select>
+
+        <button type="submit">Issue Book</button>
+    </form>
+</div>
+
+<h2>Loan Records</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Return Date</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr th:each="loan : ${loans}">
+            <td th:text="${loan.id}"></td>
+            <td th:text="${loan.book.title}"></td>
+            <td th:text="${loan.member.name}"></td>
+            <td th:text="${loan.issueDate}"></td>
+            <td th:text="${loan.dueDate}"></td>
+            <td th:text="${loan.returnDate}"></td>
+            <td th:text="${loan.status}"></td>
+            <td>
+                <a th:if="${loan.status == 'ISSUED'}"
+                   th:href="@{/loans/return/{id}(id=${loan.id})}"
+                   onclick="return confirm('Return this book?')">
+                    Return
+                </a>
+                <span th:if="${loan.status == 'RETURNED'}">Completed</span>
+            </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(loans)}">
+            <td colspan="8">No loan records available.</td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

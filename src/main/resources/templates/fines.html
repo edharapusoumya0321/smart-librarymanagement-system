@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Fine Management</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial; background: #f1f5f9; padding: 30px; }
+        h1 { color: #174ea6; }
+        table { width: 100%; background: white; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #ddd; }
+        th { background: #174ea6; color: white; }
+        a { margin: 5px; }
+    </style>
+</head>
+<body>
+
+<h1>Library Fine Management</h1>
+<a href="/dashboard">Back to Dashboard</a>
+
+<h2>Fine Records</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Fine ID</th>
+            <th>Loan ID</th>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Fine Amount (₹)</th>
+            <th>Fine Date</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr th:each="fine : ${fines}">
+            <td th:text="${fine.id}"></td>
+            <td th:text="${fine.loan.id}"></td>
+            <td th:text="${fine.loan.book.title}"></td>
+            <td th:text="${fine.loan.member.name}"></td>
+            <td th:text="${fine.amount}"></td>
+            <td th:text="${fine.fineDate}"></td>
+            <td th:text="${fine.status}"></td>
+            <td>
+                <a th:if="${fine.status == 'UNPAID'}"
+                   th:href="@{/fines/pay/{id}(id=${fine.id})}">
+                    Mark Paid
+                </a>
+                <span th:if="${fine.status == 'PAID'}">Completed</span>
+            </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(fines)}">
+            <td colspan="8">No fine records available.</td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

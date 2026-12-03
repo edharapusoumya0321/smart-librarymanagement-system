@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Library Members</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial; background: #f1f5f9; padding: 30px; }
+        h1 { color: #174ea6; }
+        .box { background: white; padding: 20px; margin-bottom: 20px; }
+        input, select, button { padding: 10px; margin: 7px; }
+        button { background: #174ea6; color: white; border: none; cursor: pointer; }
+        table { width: 100%; background: white; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #ddd; }
+        th { background: #174ea6; color: white; }
+    </style>
+</head>
+<body>
+
+<h1>Library Member Management</h1>
+<a href="/dashboard">Back to Dashboard</a>
+
+<div class="box">
+    <h2>Add New Member</h2>
+
+    <form th:action="@{/members/save}" th:object="${member}" method="post">
+
+        <input type="text" th:field="*{name}" placeholder="Member Name" required>
+
+        <input type="email" th:field="*{email}" placeholder="Email" required>
+
+        <input type="text" th:field="*{phone}" placeholder="Phone Number">
+
+        <input type="text" th:field="*{address}" placeholder="Address">
+
+        <select th:field="*{membershipType}" required>
+            <option value="">Select Membership</option>
+            <option value="STUDENT">Student</option>
+            <option value="FACULTY">Faculty</option>
+            <option value="GENERAL">General</option>
+        </select>
+
+        <button type="submit">Add Member</button>
+    </form>
+</div>
+
+<h2>All Library Members</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Membership</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr th:each="member : ${members}">
+            <td th:text="${member.id}"></td>
+            <td th:text="${member.name}"></td>
+            <td th:text="${member.email}"></td>
+            <td th:text="${member.phone}"></td>
+            <td th:text="${member.address}"></td>
+            <td th:text="${member.membershipType}"></td>
+            <td th:text="${member.status}"></td>
+            <td>
+                <a th:href="@{/members/delete/{id}(id=${member.id})}"
+                   onclick="return confirm('Delete this member?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(members)}">
+            <td colspan="8">No members available.</td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

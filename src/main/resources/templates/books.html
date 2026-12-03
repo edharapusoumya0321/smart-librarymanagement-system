@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Smart Library - Books</title>
+    <meta charset="UTF-8">
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #174ea6;
+        }
+
+        .form-box {
+            background: white;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 7px;
+        }
+
+        button {
+            background: #174ea6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #174ea6;
+            color: white;
+        }
+
+        a {
+            margin: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Smart Library - Book Management</h1>
+
+    <a href="/dashboard">Back to Dashboard</a>
+
+    <div class="form-box">
+
+        <h2>Add New Book</h2>
+
+        <form th:action="@{/books/save}" th:object="${book}" method="post">
+
+            <input type="text"
+                   th:field="*{title}"
+                   placeholder="Book Title"
+                   required>
+
+            <input type="text"
+                   th:field="*{isbn}"
+                   placeholder="ISBN"
+                   required>
+
+            <input type="text"
+                   th:field="*{publisher}"
+                   placeholder="Publisher">
+
+            <input type="text"
+                   th:field="*{shelfLocation}"
+                   placeholder="Shelf Location">
+
+            <select th:field="*{author.id}" required>
+                <option value="">Select Author</option>
+
+                <option th:each="author : ${authors}"
+                        th:value="${author.id}"
+                        th:text="${author.name}">
+                </option>
+            </select>
+
+            <select th:field="*{category.id}" required>
+                <option value="">Select Category</option>
+
+                <option th:each="category : ${categories}"
+                        th:value="${category.id}"
+                        th:text="${category.name}">
+                </option>
+            </select>
+
+            <button type="submit">Add Book</button>
+
+        </form>
+
+    </div>
+
+    <h2>Available Books</h2>
+
+    <!-- Search Books -->
+    <form th:action="@{/books/search}" method="get">
+
+        <input type="text"
+               name="title"
+               placeholder="Search by book title"
+               required>
+
+        <button type="submit">Search</button>
+
+        <a href="/books">Show All Books</a>
+
+    </form>
+
+    <br>
+
+    <!-- Books Table -->
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>ISBN</th>
+                <th>Publisher</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Shelf</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="book : ${books}">
+
+                <td th:text="${book.id}"></td>
+                <td th:text="${book.title}"></td>
+                <td th:text="${book.isbn}"></td>
+                <td th:text="${book.publisher}"></td>
+                <td th:text="${book.author.name}"></td>
+                <td th:text="${book.category.name}"></td>
+                <td th:text="${book.shelfLocation}"></td>
+
+                <td>
+                    <a th:href="@{/books/delete/{id}(id=${book.id})}"
+                       onclick="return confirm('Are you sure you want to delete this book?')">
+                        <button type="button" class="delete-btn">Delete</button>
+                    </a>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(books)}">
+                <td colspan="8">No books available yet.</td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</body>
+</html>
